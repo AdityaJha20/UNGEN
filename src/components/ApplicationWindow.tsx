@@ -47,7 +47,7 @@ export function ApplicationWindow({ window: win, active, mobile, dispatch }: Pro
     grab.current = { x: e.clientX - ref.current!.offsetLeft, y: e.clientY - ref.current!.offsetTop }
   }
   const drag = (e: PointerEvent<HTMLDivElement>) => {
-    if (grab.current) dispatch({ type: 'move', id, x: Math.max(8, e.clientX - grab.current.x), y: Math.max(32, e.clientY - grab.current.y) })
+    if (grab.current) dispatch({ type: 'move', id, x: Math.max(8, e.clientX - grab.current.x), y: Math.max(40, e.clientY - grab.current.y) })
   }
   const endDrag = () => {
     grab.current = null

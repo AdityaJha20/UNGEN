@@ -5,7 +5,7 @@ import { ApplicationIcon } from './ApplicationIcon'
 
 type Props = { windows: OSWindow[] }
 
-const docked = new Set<AppId>([...DOCK.main, ...DOCK.utilities])
+const docked = new Set<AppId>(DOCK)
 /** Running apps without a permanent dock slot; they need one or a minimised window could never be restored. */
 const runningExtras = (windows: OSWindow[]) => windows.map(w => w.id).filter(id => !docked.has(id))
 
@@ -30,9 +30,7 @@ export function Dock({ windows }: Props) {
   const extras = runningExtras(windows)
   return (
     <nav className="os-dock" aria-label="UNGEN OS Application Dock">
-      {DOCK.main.map(item)}
-      <div className="dock-divider" aria-hidden="true" />
-      {DOCK.utilities.map(item)}
+      {DOCK.map(item)}
       {extras.length > 0 && <div className="dock-divider" aria-hidden="true" />}
       {extras.map(item)}
     </nav>
@@ -42,8 +40,8 @@ export function Dock({ windows }: Props) {
 export function MobileDock({ windows }: Props) {
   const { openApp } = useOS()
   return (
-    <nav className="fixed bottom-2 left-2 right-2 h-14 z-[70] bg-[#1C1C1E]/65 backdrop-blur-2xl border border-white/20 rounded-2xl px-2 flex items-center gap-2 overflow-x-auto shadow-2xl" aria-label="Mobile Application Dock">
-      {[...DOCK.main, ...DOCK.utilities, ...runningExtras(windows)].map(id => (
+    <nav className="fixed bottom-2 left-2 right-2 h-14 z-[70] bg-[#1C1C1E]/65 backdrop-blur-2xl border border-white/20 rounded-2xl px-2 flex items-center [justify-content:safe_center] gap-2 overflow-x-auto shadow-2xl" aria-label="Mobile Application Dock">
+      {[...DOCK, ...runningExtras(windows)].map(id => (
         <button key={id} type="button" onClick={() => openApp(id)} aria-label={getApp(id).name} className="relative w-10 h-10 shrink-0 flex items-center justify-center">
           <div className="w-9 h-9 drop-shadow"><ApplicationIcon id={id} /></div>
           <RunningDot window={windows.find(w => w.id === id)} />

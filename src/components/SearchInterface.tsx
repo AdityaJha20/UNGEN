@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { APPS, DOCK, getApp, type AppId } from '../config/apps'
+import { APPS, getApp, SEARCH_SUGGESTIONS, type AppId } from '../config/apps'
 import { FOLDERS } from '../config/folders'
 import { INTELLIGENCE } from '../config/intelligence'
 import { useOS } from '../state/os'
@@ -7,7 +7,7 @@ import { Modal } from './Modal'
 
 type Result = { label: string; app: AppId; focus?: string }
 
-const DEFAULT_RESULTS: Result[] = [...DOCK.main, ...DOCK.utilities].map(app => ({ label: getApp(app).name, app }))
+const DEFAULT_RESULTS: Result[] = SEARCH_SUGGESTIONS.map(app => ({ label: getApp(app).name, app }))
 const ALL_RESULTS: Result[] = [
   ...(Object.keys(APPS) as AppId[]).map(app => ({ label: getApp(app).name, app })),
   ...FOLDERS.map(f => ({ label: `${f.name} Folder`, app: f.app, focus: f.focus })),

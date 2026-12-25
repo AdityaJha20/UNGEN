@@ -1,4 +1,3 @@
-import logo from '../assets/ungen-logo.png'
 import { MOBILE_SHORTCUTS } from '../config/apps'
 import { useOS } from '../state/os'
 import type { OSWindow } from '../state/windows'
@@ -13,7 +12,7 @@ export function ResponsiveNavigation({ windows }: { windows: OSWindow[] }) {
     <>
       <header className="fixed top-0 left-0 right-0 h-11 z-[60] bg-[#141416]/75 backdrop-blur-xl border-b border-white/15 px-3 flex items-center justify-between text-[12px] text-white">
         <div className="flex items-center gap-2">
-          <img src={logo} alt="UNGEN Studios" className="h-[22px] w-auto object-contain block" />
+          <span role="img" aria-label="UNGEN" className="ungen-logo h-[30px]" />
           <span className="font-semibold">OS</span>
         </div>
         <div className="flex items-center gap-2">

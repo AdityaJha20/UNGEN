@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, u
 import { getApp, isAppId, WINDOW, type AppId } from '../config/apps'
 import { FOLDERS, WALLPAPER, type Folder } from '../config/folders'
 import { IconGradients } from '../config/icons'
+import { useFolderLayout } from '../state/folders'
 import { OSContext, useMediaQuery } from '../state/os'
 import { activeWindow, windowReducer } from '../state/windows'
 import { ContextMenu, type ContextMenuState } from './ContextMenu'
@@ -26,6 +27,7 @@ export function DesktopEnvironment() {
   const [toast, setToast] = useState<string | null>(null)
   const toastTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
   const active = activeWindow(windows)
+  const desktop = useFolderLayout(mobile)
 
   const openCount = useRef(0)
   useEffect(() => {
@@ -97,6 +99,7 @@ export function DesktopEnvironment() {
       { label: 'Spotlight Search', shortcut: '⌘K', onSelect: () => setOverlay('search') },
       'separator',
       { label: 'Toggle Folder Taglines', onSelect: toggleTaglines },
+      { label: 'Reset Desktop Arrangement', onSelect: desktop.resetFolders },
       { label: 'Share UNGEN OS…', onSelect: share },
     ])
   }
@@ -152,12 +155,22 @@ export function DesktopEnvironment() {
           />
         )}
         <main className="desktop-viewport" style={{ background: WALLPAPER }} aria-label="UNGEN OS Interactive Desktop">
-          <div className="wallpaper-stage">
-            <div className={`hotspot-layer ${mobile ? 'is-mobile' : ''}`} role="region" aria-label="Desktop folders">
-              {FOLDERS.map(f => (
-                <DesktopFolder key={f.id} folder={f} selected={f.id === selected} singleClick={mobile} onSelect={setSelected} onOpen={openFolder} onContextMenu={openFolderMenu} />
-              ))}
-            </div>
+          <div className="hotspot-layer" style={{ top: desktop.top, bottom: desktop.bottom, overflowY: desktop.scrolls ? 'auto' : 'visible' }} role="region" aria-label="Desktop folders">
+            {FOLDERS.map(f => (
+              <DesktopFolder
+                key={f.id}
+                folder={f}
+                {...desktop.positions[f.id]}
+                selected={f.id === selected}
+                singleClick={mobile}
+                holdToDrag={desktop.scrolls}
+                onSelect={setSelected}
+                onOpen={openFolder}
+                onMove={desktop.moveFolder}
+                onContextMenu={openFolderMenu}
+              />
+            ))}
+            {desktop.scrolls && <div style={{ height: desktop.canvas + 18 }} aria-hidden="true" />}
           </div>
         </main>
         <WindowManager windows={windows} activeId={active?.id} mobile={mobile} dispatch={dispatch} />
@@ -166,7 +179,7 @@ export function DesktopEnvironment() {
         {overlay === 'search' && <SearchInterface onClose={() => setOverlay(null)} />}
         {overlay === 'share' && <ShareDialog onClose={() => setOverlay(null)} />}
         <div role="status">
-          {toast && <div className="fixed top-10 right-4 z-[80] max-w-[calc(100vw-32px)] bg-[#1C1C1E]/90 backdrop-blur-xl text-white border border-white/20 rounded-xl px-4 py-2.5 text-[12px] font-medium shadow-2xl">{toast}</div>}
+          {toast && <div className="fixed top-12 right-4 z-[80] max-w-[calc(100vw-32px)] bg-[#1C1C1E]/90 backdrop-blur-xl text-white border border-white/20 rounded-xl px-4 py-2.5 text-[12px] font-medium shadow-2xl">{toast}</div>}
         </div>
       </div>
     </OSContext>

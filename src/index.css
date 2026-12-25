@@ -14,7 +14,7 @@ html, body {
 .font-headline { font-family: "Barlow Condensed", sans-serif; }
 .font-mono { font-family: "IBM Plex Mono", monospace; }
 
-/* Layer 1 & 2: Centered 16:9 Wallpaper Stage (NEVER CROP) */
+/* Layer 1 & 2: Wallpaper */
 .desktop-viewport {
   position: fixed;
   inset: 0;
@@ -24,13 +24,6 @@ html, body {
   align-items: center;
   justify-content: center;
   overflow: hidden;
-}
-.wallpaper-stage {
-  position: relative;
-  width: min(100vw, calc(100dvh * 16 / 9));
-  height: min(100dvh, calc(100vw * 9 / 16));
-  aspect-ratio: 16 / 9;
-  flex-shrink: 0;
 }
 .wallpaper-img {
   position: absolute;
@@ -43,10 +36,11 @@ html, body {
   pointer-events: none;
 }
 
-/* Layer 3: 12 Artwork-Embedded macOS Desktop Folders */
+/* Layer 3: Artwork-Embedded macOS Desktop Folders */
+/* Positions come from src/state/folders.ts. */
 .hotspot-layer {
   position: absolute;
-  inset: 0;
+  left: 0; right: 0;
   z-index: 10;
 }
 .sticker-folder {
@@ -205,21 +199,28 @@ html, body {
 
 /* Layer 4: Authentic macOS Menu Bar */
 .os-menubar {
-  position: fixed; top: 0; left: 0; right: 0; height: 28px; z-index: 60;
+  position: fixed; top: 0; left: 0; right: 0; height: 36px; z-index: 60;
   background: rgba(20, 20, 22, 0.68);
   backdrop-filter: blur(26px) saturate(180%);
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-  padding: 0 12px;
+  padding: 0 0.96em;
   display: flex; align-items: center; justify-content: space-between;
-  font-size: 12.5px;
+  /* Everything in the bar is sized in em, so this one value scales it; it eases down so the items still fit on tablets. */
+  font-size: clamp(12.5px, 1.5vw, 16.25px);
   color: rgba(255, 255, 255, 0.92);
 }
 .menu-btn {
   background: transparent; border: 0; color: rgba(255, 255, 255, 0.9); cursor: pointer;
-  padding: 2px 8px; border-radius: 5px; font-size: 12px; font-weight: 500;
+  padding: 0.17em 0.67em; border-radius: 0.42em; font-size: 0.96em; font-weight: 500;
   transition: background 120ms ease;
 }
 .menu-btn:hover { background: rgba(255, 255, 255, 0.16); }
+/* The official logo file, untouched: 1254px square with wide black margins. This frames the artwork (906x340 at 187,458). */
+.ungen-logo {
+  display: block; flex-shrink: 0; aspect-ratio: 906 / 340;
+  background: url("./assets/ungen-logo.jpg") 53.74% 50.11% / 138.41% auto no-repeat;
+  filter: url(#logo-on-glass);
+}
 
 /* Layer 5: Authentic macOS Finder & Application Windows */
 .os-window {
@@ -240,10 +241,10 @@ html, body {
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 .os-window.is-maximized {
-  left: 10px !important; top: 36px !important;
+  left: 10px !important; top: 44px !important;
   width: calc(100vw - 20px) !important;
-  height: calc(100dvh - 114px) !important;
-  max-height: calc(100dvh - 114px) !important;
+  height: calc(100dvh - 122px) !important;
+  max-height: calc(100dvh - 122px) !important;
 }
 .win-titlebar {
   height: 38px;
@@ -371,7 +372,11 @@ html, body {
 }
 .win-titlebar { touch-action: none; }
 .win-body.is-full-bleed { padding: 0; background: #f1f0e8; color: #171816; font-family: "Space Grotesk", sans-serif; }
-.sticker-folder { touch-action: manipulation; }
+
+/* A folder being dragged: slightly lifted and see-through. */
+.sticker-folder.is-dragging { cursor: grabbing; z-index: 26 !important; }
+.sticker-folder.is-dragging .sf-icon-box { opacity: 0.85; transform: scale(1.05) !important; }
+.sticker-folder.is-dragging .hotspot-label { opacity: 0; }
 
 /* Larger tap areas around small controls, without changing how they look. */
 .tl-btn, .touch-target { position: relative; }
@@ -402,16 +407,8 @@ html, body {
 /* 16px stops iOS from zooming the page when a field is focused. */
 .mobile-panel :is(input, select, textarea) { font-size: 16px; }
 
-/* Below this size the 16:9 collage would overlap itself, so folders become a scrolling grid. */
+/* Folders sit closer together on small screens, so taglines only show when switched on. */
 @media (max-width: 999px), (max-height: 562px) {
-  .wallpaper-stage { width: 100%; height: 100%; aspect-ratio: auto; }
-  .hotspot-layer {
-    inset: 28px 0 78px; padding: 28px 20px; overflow-y: auto;
-    display: grid; grid-template-columns: repeat(auto-fill, 122px);
-    justify-content: space-evenly; align-content: start; gap: 24px 12px;
-  }
-  .hotspot-layer.is-mobile { inset: 44px 0 116px; padding: 18px 8px; gap: 12px 0; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); justify-items: center; }
-  .sticker-folder { position: relative; left: auto !important; top: auto !important; max-width: 100%; }
   .hotspot-label { display: none; }
   .hotspots-active .hotspot-label { display: block; white-space: normal; width: 124px; bottom: -20px; font-size: 9px; padding: 2px 6px; }
 }

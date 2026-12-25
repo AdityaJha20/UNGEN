@@ -17,6 +17,7 @@ npm test          # interaction and layout tests; run a build first, needs Googl
 | --- | --- |
 | App names, window titles and sizes, dock, sidebar and menu entries | `src/config/apps.ts` |
 | Desktop folders (art, position, target app, tagline) and wallpaper | `src/config/folders.ts` |
+| Folder dragging, saved positions and small-screen defaults | `src/state/folders.ts` |
 | Icon artwork | `src/config/icons.tsx` |
 | Contents of each app window | `src/screens/` |
 | Window behaviour (open, focus, minimise, maximise) | `src/state/windows.ts` |

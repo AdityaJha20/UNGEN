@@ -31,12 +31,15 @@ export const isAppId = (id: string | null): id is AppId => id !== null && Object
 
 export const WINDOW = { width: 780, x: 140, y: 46, stepX: 38, stepY: 30, cascade: 4 }
 
-export const DOCK: { main: AppId[]; utilities: AppId[] } = {
-  main: ['finder', 'about', 'work', 'services', 'gallery', 'creators', 'ungen-ai', 'intelligence', 'media', 'community', 'ungeneration'],
-  utilities: ['briefs', 'how-it-works', 'plans', 'contact'],
-}
+export const DOCK: AppId[] = ['finder', 'about', 'work', 'services', 'gallery', 'creators', 'ungen-ai', 'intelligence', 'media', 'community', 'contact']
 
-export const FINDER_APPS: AppId[] = [...DOCK.main, ...DOCK.utilities, 'standard', 'faqs', 'login']
+/** Shown in search before anything is typed. */
+export const SEARCH_SUGGESTIONS: AppId[] = [
+  'finder', 'about', 'work', 'services', 'gallery', 'creators', 'ungen-ai', 'intelligence', 'media', 'community', 'ungeneration',
+  'briefs', 'how-it-works', 'plans', 'contact',
+]
+
+export const FINDER_APPS: AppId[] = [...SEARCH_SUGGESTIONS, 'standard', 'faqs', 'login']
 
 export const SIDEBAR: [AppId, string][] = [
   ['finder', 'Applications'],

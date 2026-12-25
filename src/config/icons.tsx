@@ -145,6 +145,10 @@ export const ICONS: Record<string, ReactNode> = {
 export const IconGradients = () => (
   <svg width="0" height="0" className="absolute" aria-hidden="true">
     <defs>
+      {/* Turns the logo file's black background transparent; its colours stay as they are. */}
+      <filter id="logo-on-glass" colorInterpolationFilters="sRGB">
+        <feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  5 5 5 0 -0.3" />
+      </filter>
     <linearGradient id="g-finder-l" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#5AC8FA"/><stop offset="100%" stopColor="#0655FF"/></linearGradient>
     <linearGradient id="g-finder-r" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#FFFFFF"/><stop offset="100%" stopColor="#DCE8FF"/></linearGradient>
     <linearGradient id="g-about" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#FFFFFF"/><stop offset="100%" stopColor="#E5E5EA"/></linearGradient>
