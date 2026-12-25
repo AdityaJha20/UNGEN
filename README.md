@@ -11,6 +11,19 @@ npm test          # interaction and layout tests; run a build first, needs Googl
 
 `/?app=work` opens the desktop with that app already open.
 
+## Deploying
+
+UNGEN OS is a static site: no backend, database or environment variables.
+
+| Setting | Value |
+| --- | --- |
+| Install command | `npm ci` |
+| Build command | `npm run build` |
+| Output directory | `dist` |
+| Node.js | 20.19 or later (or 22.12 or later) |
+
+It is a single page served from the root of a domain, so no routing or fallback rules are needed.
+
 ## Where to change things
 
 | What | File |

@@ -38,7 +38,7 @@ export function UngenAI() {
           <button key={m} type="button" aria-pressed={m === mode} onClick={() => setMode(m)} className={`p-1.5 text-center ${m === mode ? 'bg-white rounded-lg shadow-sm font-semibold text-[#101010]' : 'text-neutral-600'}`}>{m}</button>
         ))}
       </div>
-      <textarea rows={2} aria-label="Your idea" defaultValue="Launch an independent audio-visual journal for emerging South Asian electronic musicians." className="w-full bg-white rounded-xl border border-black/15 p-3 text-[12.5px] shadow-inner focus:outline-none focus:ring-2 focus:ring-[#0A84FF]" />
+      <textarea rows={2} aria-label="Your idea" defaultValue="Launch an independent audio-visual journal for emerging South Asian electronic musicians." className="w-full max-md:min-h-[124px] bg-white rounded-xl border border-black/15 p-3 text-[12.5px] shadow-inner focus:outline-none focus:ring-2 focus:ring-[#0A84FF]" />
       <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-[11.5px]" aria-live="polite">
         {MODES[mode].map(([tag, question], i) => (
           <div key={tag} className="p-3 bg-white rounded-xl border border-black/10 shadow-sm"><strong className={`font-mono text-[9.5px] ${COLORS[i]} block mb-1`}>{tag}</strong>{question}</div>

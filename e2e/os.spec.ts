@@ -136,6 +136,38 @@ for (const group of inGroups(DOCK)) {
     await expect(win(page, 'login')).toBeVisible()
   })
 
+  test('new windows open clear of the dock on short screens', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 600 })
+    const dockTop = (await dock(page).boundingBox())!.y
+    for (const id of ['finder', 'about', 'services', 'gallery'] as const) {
+      await dockItem(page, id).click()
+      await settle(page)
+      const { y, height } = await box(page, id)
+      expect(y, id).toBeGreaterThanOrEqual(46)
+      expect(y + height, id).toBeLessThanOrEqual(dockTop)
+    }
+    // The tallest window, opened last in the cascade.
+    for (const id of ['finder', 'about'] as const) await win(page, id).getByRole('button', { name: 'Close', exact: true }).dispatchEvent('click')
+    await dockItem(page, 'work').click()
+    await win(page, 'gallery').getByRole('button', { name: 'Full Archive ↗' }).dispatchEvent('click')
+    await settle(page)
+    const archive = await box(page, 'gallery-archive')
+    expect(archive.y + archive.height).toBeLessThanOrEqual(dockTop)
+  })
+
+  test('arrow keys move through a context menu', async ({ page }) => {
+    await page.evaluate(() => Object.defineProperty(navigator, 'share', { value: undefined }))
+    await page.mouse.click(700, 760, { button: 'right' })
+    await expect(page.getByRole('menuitem', { name: 'Open Finder' })).toBeFocused()
+    await page.keyboard.press('ArrowDown')
+    await expect(page.getByRole('menuitem', { name: /Spotlight Search/ })).toBeFocused()
+    await page.keyboard.press('ArrowUp')
+    await page.keyboard.press('ArrowUp')
+    await expect(page.getByRole('menuitem', { name: /Share UNGEN OS/ })).toBeFocused()
+    await page.keyboard.press('Enter')
+    await expect(page.getByRole('dialog', { name: 'Share UNGEN OS' })).toBeVisible()
+  })
+
   test('context menus work on folders and the desktop', async ({ page }) => {
     await folder(page, 'Media').click({ button: 'right' })
     await page.getByRole('menuitem', { name: /Get Info/ }).click()
@@ -174,7 +206,7 @@ for (const group of inGroups(DOCK)) {
     await page.getByRole('menuitem', { name: /Share UNGEN OS/ }).click()
     await page.getByRole('button', { name: 'Copy Link' }).click()
     await expect(page.getByText('Link copied to clipboard.')).toBeVisible()
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('https://ungen.studio/os')
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('http://localhost:4173/')
   })
 
   test('controls inside the apps work', async ({ page }) => {
@@ -288,6 +320,13 @@ for (const group of inGroups(Object.entries(FOLDER_APPS))) {
       }
     })
   }
+
+  test('the sample idea in UNGEN AI is fully visible on narrow phones', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 })
+    await page.goto('/?app=ungen-ai')
+    const hidden = await page.getByLabel('Your idea').evaluate(el => el.scrollHeight - el.clientHeight)
+    expect(hidden).toBeLessThanOrEqual(0)
+  })
 
 for (const group of inGroups(Object.keys(APPS) as AppId[], 7)) {
     test(`no sideways overflow: ${group.join(', ')}`, async ({ page }) => {

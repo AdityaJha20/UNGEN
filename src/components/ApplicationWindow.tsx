@@ -1,4 +1,4 @@
-import { memo, useEffect, useRef, type Dispatch, type PointerEvent } from 'react'
+import { memo, useEffect, useLayoutEffect, useRef, type Dispatch, type PointerEvent } from 'react'
 import { getApp, SIDEBAR, WINDOW, type AppId } from '../config/apps'
 import { SCREENS } from '../screens'
 import { useOS } from '../state/os'
@@ -31,6 +31,8 @@ const Sidebar = memo(function Sidebar({ activeId }: { activeId: AppId }) {
   )
 })
 
+const DOCK_SPACE = 70
+
 export function ApplicationWindow({ window: win, active, mobile, dispatch }: Props) {
   const { id, focus, x, y, z, minimized, maximized } = win
   const app = getApp(id)
@@ -40,6 +42,22 @@ export function ApplicationWindow({ window: win, active, mobile, dispatch }: Pro
   useEffect(() => {
     if (active && !ref.current?.contains(document.activeElement)) ref.current?.focus({ preventScroll: true })
   }, [active])
+
+  // Before a new window is first shown, raise it if it would open partly behind the dock.
+  useLayoutEffect(() => {
+    if (mobile) return
+    let placed = y
+    const fit = () => {
+      const el = ref.current
+      if (!el || el.offsetTop !== placed) return
+      const top = Math.max(WINDOW.y, innerHeight - DOCK_SPACE - el.offsetHeight)
+      if (placed <= top) return
+      placed = top
+      dispatch({ type: 'move', id, x, y: top })
+    }
+    fit()
+    document.fonts.ready.then(fit) // Fonts can arrive later and make the window taller.
+  }, []) // Only when it opens; later moves are the user's.
 
   const startDrag = (e: PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0 || maximized || (e.target as Element).closest('button')) return

@@ -75,5 +75,3 @@ export const MOBILE_SHORTCUTS: [AppId, string, string][] = [
   ['work', 'Explore Work ↗', 'bg-[#1C1C1E]/85 text-[#D5E637] border border-white/20'],
   ['intelligence', 'Intelligence ↗', 'bg-[#0A84FF] text-white'],
 ]
-
-export const SHARE_URL = 'https://ungen.studio/os'
